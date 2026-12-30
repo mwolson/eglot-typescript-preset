@@ -1,0 +1,9 @@
+allowBuilds:
+  lefthook: false
+
+# Keep every host's optional native packages (lefthook, biome, oxlint) in the
+# lockfile; without this, a lockfile written on Linux leaves macOS without
+# platform binaries.
+supportedArchitectures:
+  cpu: [arm64, x64]
+  os: [darwin, linux, win32]
