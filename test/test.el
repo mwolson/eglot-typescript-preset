@@ -157,7 +157,7 @@ If TARGET-NAME is non-nil, rename the file."
         (let ((result (eglot-typescript-preset--project-find src-dir)))
           (should result)
           (should (eq (car result) 'js-project))
-          (should (string= (cdr result)
+          (should (string= (expand-file-name (cdr result))
                            (file-name-as-directory project-dir))))))))
 
 (ert-deftest ts-preset--project-find-tsconfig ()
@@ -212,7 +212,8 @@ If TARGET-NAME is non-nil, rename the file."
         (with-temp-file src-file (insert ""))
         (with-current-buffer (find-file-noselect src-file)
           (unwind-protect
-              (should (string= (eglot-typescript-preset--project-root)
+              (should (string= (expand-file-name
+                                (eglot-typescript-preset--project-root))
                                (file-name-as-directory project-dir)))
             (kill-buffer)))))))
 
@@ -275,7 +276,7 @@ the JS project boundary."
           (let ((result (eglot-typescript-preset--project-find frontend-src)))
             (should result)
             (should (eq (car result) 'js-project))
-            (should (string= (cdr result)
+            (should (string= (expand-file-name (cdr result))
                              (file-name-as-directory frontend-dir)))))
         ;; 2. Without eglot-lsp-context, project-find returns nil
         (let ((eglot-lsp-context nil))
@@ -284,7 +285,7 @@ the JS project boundary."
         (let ((vc-project (project-try-vc frontend-src)))
           (should vc-project)
           (should (string= (file-name-as-directory monorepo-dir)
-                           (project-root vc-project)))
+                           (expand-file-name (project-root vc-project))))
           ;; 4. project-files includes backend but excludes dist/
           (let ((files (project-files vc-project)))
             (should (cl-some (lambda (f) (string-suffix-p "backend/server.js" f))

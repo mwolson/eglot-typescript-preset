@@ -468,8 +468,11 @@ As a last resort, try to find it via `npm root -g'."
         tsdk)
       eglot-typescript-preset-tsdk
       (when-let* ((npm (executable-find "npm"))
-                  (global-root (string-trim
-                                (shell-command-to-string "npm root -g")))
+                  (global-root
+                   (with-temp-buffer
+                     (when (eql 0 (call-process npm nil '(t nil) nil
+                                                "root" "-g"))
+                       (string-trim (buffer-string)))))
                   ((not (string-empty-p global-root)))
                   (tsdk (expand-file-name "typescript/lib" global-root))
                   ((file-directory-p tsdk)))

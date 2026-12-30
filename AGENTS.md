@@ -17,7 +17,7 @@ integrations.
 Run checks against the working tree (no staging required):
 
 ```sh
-bun run hooks:check
+pnpm run hooks:check
 ```
 
 This runs the pre-commit hooks against all working tree files with
@@ -29,7 +29,7 @@ Prefer this for iterating on changes before committing.
 Run unit tests with:
 
 ```sh
-bun run test
+pnpm run test
 ```
 
 This executes the default ERT suite found in `test/test.el`.
@@ -37,23 +37,23 @@ This executes the default ERT suite found in `test/test.el`.
 Run live smoke tests with:
 
 ```sh
-bun run test:live
+pnpm run test:live
 ```
 
 This runs live `rass` integration tests in parallel (6 concurrent Emacs
 processes by default, configurable via `LIVE_TEST_JOBS` env var). It is slower
-than `bun run test`, so do not run it by default after every edit.
+than `pnpm run test`, so do not run it by default after every edit.
 
 Run both unit and live tests together with:
 
 ```sh
-bun run test:all
+pnpm run test:all
 ```
 
 For debugging a single live test failure, use the sequential runner:
 
 ```sh
-bun run test:live:sequential
+pnpm run test:live:sequential
 ```
 
 #### Reading rass event logs
@@ -69,7 +69,7 @@ For the full (untruncated) stream, write a small debug script that spawns `rass`
 directly and drains `proc.stderr` on a background thread. The 4000-char cap in
 `rass-live-client.py` is deliberate, not a bug to fix.
 
-Good times to run `bun run test:live`:
+Good times to run `pnpm run test:live`:
 
 - After changing LSP startup or server-contact generation in
   `eglot-typescript-preset.el`
@@ -78,7 +78,7 @@ Good times to run `bun run test:live`:
 - After changing the live harness itself under `test/`
 - Before handing off a change that affects real `rass` integration behavior
 
-Usually `bun run test` plus `bun run check` is enough for docs-only changes,
+Usually `pnpm run test` plus `pnpm run check` is enough for docs-only changes,
 README edits, or purely static test refactors.
 
 #### Test fixture expectations
@@ -101,15 +101,15 @@ they should not be the only coverage for a user-facing scenario.
 Run the MELPA-oriented checks with:
 
 ```sh
-bun run check:melpa
+pnpm run check:melpa
 ```
 
 This runs:
 
-- `bun run check`
-- `bun run check:doc`
-- `bun run check:package-lint`
-- `bun run check:melpa:install`
+- `pnpm run check`
+- `pnpm run check:doc`
+- `pnpm run check:package-lint`
+- `pnpm run check:melpa:install`
 
 If you only need one part of that checklist, you can run the sub-commands
 directly.
@@ -117,16 +117,24 @@ directly.
 Run all MELPA checks plus the full test suite with:
 
 ```sh
-bun run check:melpa:all
+pnpm run check:melpa:all
 ```
 
 This runs `check:melpa` followed by `test:all` (unit + live tests).
 
 The local source of truth for the MELPA recipe is
 `eglot-typescript-preset.recipe` at the repository root. The local install check
-and Melpazoid workflow both read from that file.
+and CI workflow both read from that file.
 
-`bun run check:melpa:install` performs a local `package-build` build/install
+To run Melpazoid's Elisp checks natively without Docker (byte-compile,
+package-lint, checkdoc, check-declare, forward-declarations, and miscellaneous
+lints), run:
+
+```sh
+pnpm run check:melpazoid
+```
+
+`pnpm run check:melpa:install` performs a local `package-build` build/install
 using a temporary snapshot repository outside the working tree. Keep that temp
 root outside this repo because `package-build` may run destructive cleanup in
 its own clone/build area.
@@ -136,7 +144,7 @@ its own clone/build area.
 Run the byte-compile check with:
 
 ```sh
-bun run check
+pnpm run check
 ```
 
 This byte-compiles `eglot-typescript-preset.el` and fails if there are any
@@ -173,6 +181,25 @@ full interactive Emacs session.
     - `emacs -Q --batch -l tmp/<topic>-test.el`
   - Print output with `princ` and exit non-zero with `(kill-emacs 1)` on
     failure.
+
+### PR screenshots
+
+User-facing Emacs changes in this repository count as UI changes and should
+include screenshots in the PR description (uploaded via `gh-pr-screenshot` and
+inlined under `## Screenshots`). Cover the meaningful states the change affects:
+
+- `*Warnings*` buffers (missing tools, version warnings)
+- `*compilation*` or output buffers from interactive commands
+- `M-x customize-option` buffers when adding or changing `defcustom` types or
+  choices
+- Live diagnostics, hover, or mode-line changes when relevant
+
+To capture crisp PNGs without manual cropping on Cairo-enabled GUI Emacs, write
+a scratch script under `tmp/` (do not commit the script or PNGs) that sets up
+each state, clears the echo area with `(message nil)`, calls `(redisplay t)`,
+and writes `(x-export-frames (selected-frame) 'png)` to `tmp/*.png` before
+calling `(kill-emacs 0)`. Run it with `emacs -Q -L . -l tmp/<script>.el`, then
+inspect each PNG before uploading.
 
 ## Gotchas
 
